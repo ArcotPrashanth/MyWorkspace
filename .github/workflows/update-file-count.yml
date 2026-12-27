@@ -16,7 +16,7 @@ jobs:
 
       - name: Update file count
         run: |
-          count=$(git ls-files | wc -l | tr -d ' ')
+          count=$(git ls-files '*.py' | wc -l | tr -d ' ')
           COUNT="$count" python - <<'PY'
           import os
           from pathlib import Path
