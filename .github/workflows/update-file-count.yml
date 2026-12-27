@@ -1,0 +1,38 @@
+name: Update README file count
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  update-count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update file count
+        run: |
+          count=$(git ls-files | wc -l | tr -d ' ')
+          COUNT="$count" python - <<'PY'
+          import os
+          from pathlib import Path
+
+          readme = Path("README.md")
+          text = readme.read_text()
+          start = "<!-- FILE_COUNT -->"
+          end = "<!-- /FILE_COUNT -->"
+          before, rest = text.split(start, 1)
+          _, after = rest.split(end, 1)
+          readme.write_text(before + start + os.environ["COUNT"] + end + after)
+          PY
+
+      - name: Commit updated README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || (git commit -m "Update README file count" && git push)
